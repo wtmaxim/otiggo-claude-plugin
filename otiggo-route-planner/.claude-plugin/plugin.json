@@ -1,6 +1,6 @@
 {
   "name": "otiggo-route-planner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Optimisez vos tournées sans compte ou retrouvez les tournées de votre compte Otiggo.",
   "author": { "name": "Otiggo", "url": "https://www.otiggo.com" },
   "homepage": "https://www.otiggo.com",

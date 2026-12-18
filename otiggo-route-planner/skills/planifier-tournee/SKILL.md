@@ -6,10 +6,18 @@ description: Prépare et optimise des tournées de livraison avec Otiggo, sans c
 # Planifier une tournée avec Otiggo
 
 1. Pour une nouvelle tournée, appelle `optimiser_tournee_invite` avec le départ et les adresses fournies, puis affiche l'ordre de passage, la durée et la distance. Cela fonctionne sans compte. Préserve chaque livraison et transmets `groupSameAddress` uniquement après accord de l'utilisateur. (L'outil `planifier_tournee` ouvre un formulaire visuel prévu pour ChatGPT : ne l'utilise pas ici.)
-2. Après un résultat, présente la tournée dans un **artefact** (voir « Artefact de la tournée » plus bas) quand ton interface sait afficher des artefacts. Sinon, donne un tableau : ordre, adresse, heure d'arrivée, puis la distance et la durée.
+2. Après un résultat, appelle `partager_tournee_invite` pour obtenir la carte avec les rues (voir « Lien de carte »), puis présente la tournée dans un **artefact** (voir « Artefact de la tournée ») quand ton interface sait afficher des artefacts. Sinon, donne un tableau : ordre, adresse, heure d'arrivée, distance et durée, suivi du lien de carte.
 3. Utilise `list_tournees` pour retrouver une tournée enregistrée. Par défaut, la liste couvre la journée en cours en heure de Paris. Si plusieurs résultats correspondent, demande quelle tournée utiliser.
 4. Si l'utilisateur veut enregistrer la tournée, utilise `create_tournee` avec son compte connecté, après confirmation. Pour optimiser une tournée enregistrée, appelle `optimize_tournee` avec son identifiant et les réglages confirmés. Si l'optimisation échoue après la création, conserve l'identifiant pour relancer le calcul.
 5. Si Otiggo renvoie `upgradeUrl`, affiche le lien sous le libellé `upgradeLabel`. Si la connexion a expiré alors que l'utilisateur veut enregistrer ou retrouver une tournée, invite-le à se reconnecter au serveur Otiggo (`/mcp`).
+
+## Lien de carte
+
+L'artefact ne peut pas charger de fond de carte. Otiggo héberge une page avec les rues, le tracé et les arrêts numérotés.
+
+1. Appelle `partager_tournee_invite` avec `depart`, tous les `arrets` **dans l'ordre de passage optimisé** (objets avec `adresse`, `codePostal`, `ville`, `latitude`, `longitude`), `dateDebut` = `departAt` et `totalDistanceKm`. Ne l'appelle pas pour une tournée de compte déjà enregistrée.
+2. Le lien est dans `_meta.routeShare.url` de la réponse, pas dans le texte. Si tu ne vois pas `_meta`, ne l'invente jamais : dis que le lien de carte n'est pas disponible et affiche seulement le plan schématique.
+3. Le lien expire au bout de 24 h (`_meta.routeShare.expireAt`). Indique-le en une phrase.
 
 ## Artefact de la tournée
 
@@ -19,7 +27,7 @@ Le modèle est le fichier `assets/tournee-artefact.html` de cette skill. Ne ré�
 - `depart` : `adresse` (texte complet), `lat`, `lon` (`_meta.shareLocations.depart`).
 - `arrets` : dans l'ordre de passage (`stops[].ordre`). Pour chacun, `adresse` avec code postal et ville, `lat` et `lon` (`_meta.shareLocations.arrets[id]`), `arrivee` (`schedule[].arrivee` du même `colisId`).
 - `km` = `totalDistanceKm`, `minutes` = `estimatedTimeMin`, `retour` = `retourAt`.
-- `lienPartage` : `null`, sauf si l'utilisateur a demandé à partager la tournée. Dans ce cas, appelle `partager_tournee_invite` et mets le lien reçu.
+- `lienPartage` : le lien de carte obtenu (voir « Lien de carte »), ou `null` s'il n'a pas pu être créé. Le modèle l'affiche en bouton « Voir la carte avec les rues ».
 
 Si une coordonnée manque, indique-le à l'utilisateur au lieu d'en inventer. Ajoute sous l'artefact une phrase de résumé, pas un second tableau.
 

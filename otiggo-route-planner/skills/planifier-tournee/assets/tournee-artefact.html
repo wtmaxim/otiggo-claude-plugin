@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tournée Otiggo</title>
+<meta name="claude:search" content="Page de suivi d'une tournée de livraison : chiffres clés (arrêts, distance, durée), plan schématique du trajet et liste des arrêts dans l'ordre de passage avec heures d'arrivée. Aussi appelée plan de tournée ou feuille de route.">
 <style>
   :root{--bg:#f7f8fa;--card:#fff;--ink:#14213d;--mute:#64708a;--line:#e3e7ee;--brand:#2563eb}
   @media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#18202e;--ink:#eef2fa;--mute:#93a0b8;--line:#263044;--brand:#6ea0ff}}
@@ -35,7 +36,7 @@
     <div class="kpi"><b id="k-min"></b><span>durée</span></div>
   </div>
   <div class="card"><svg id="carte" viewBox="0 0 700 380" role="img" aria-label="Plan schématique de la tournée"></svg>
-    <div class="sub" style="margin-top:6px">Plan schématique, sans fond de carte : les points sont à l'échelle relative.</div></div>
+    <div class="sub" style="margin-top:6px">Plan schématique, sans rues : utilisez le bouton ci-dessous pour la carte détaillée (lien valable 24 h).</div></div>
   <div class="card"><ol id="liste"></ol></div>
   <div id="partage"></div>
 </div>
@@ -80,7 +81,7 @@ $("liste").innerHTML =
   `<li><span class="n d">D</span><span>${esc(DATA.depart.adresse)}</span></li>` +
   DATA.arrets.map((a,i)=>`<li><span class="n">${i+1}</span><span>${esc(a.adresse)}</span><span class="t">${heure(a.arrivee)}</span></li>`).join("") +
   (DATA.retour?`<li><span class="n d">↩</span><span>Retour au départ</span><span class="t">${heure(DATA.retour)}</span></li>`:"");
-if (DATA.lienPartage) $("partage").innerHTML=`<a class="btn" href="${esc(DATA.lienPartage)}" target="_blank" rel="noopener">Ouvrir la tournée dans Otiggo</a>`;
+if (DATA.lienPartage) $("partage").innerHTML=`<a class="btn" href="${esc(DATA.lienPartage)}" target="_blank" rel="noopener">Voir la carte avec les rues</a>`;
 </script>
 </body>
 </html>
