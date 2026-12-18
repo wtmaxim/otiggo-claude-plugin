@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tournée Otiggo</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#14213d;--mute:#64708a;--line:#e3e7ee;--brand:#2563eb}
+  @media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#18202e;--ink:#eef2fa;--mute:#93a0b8;--line:#263044;--brand:#6ea0ff}}
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;display:grid;gap:12px}
+  h1{font-size:19px;margin:0}
+  .sub{color:var(--mute);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi b{display:block;font-size:20px}
+  .kpi span{color:var(--mute);font-size:12px}
+  svg{width:100%;height:auto;display:block;border-radius:8px;background:var(--bg)}
+  ol{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+  li:first-child{border-top:0}
+  .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+  .n.d{background:var(--ink)}
+  .t{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  a.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1 id="titre">Tournée</h1><div class="sub" id="sous"></div></div>
+  <div class="card kpis">
+    <div class="kpi"><b id="k-arrets"></b><span>arrêts</span></div>
+    <div class="kpi"><b id="k-km"></b><span>distance</span></div>
+    <div class="kpi"><b id="k-min"></b><span>durée</span></div>
+  </div>
+  <div class="card"><svg id="carte" viewBox="0 0 700 380" role="img" aria-label="Plan schématique de la tournée"></svg>
+    <div class="sub" style="margin-top:6px">Plan schématique, sans fond de carte : les points sont à l'échelle relative.</div></div>
+  <div class="card"><ol id="liste"></ol></div>
+  <div id="partage"></div>
+</div>
+<script>
+// Claude remplace l'objet ci-dessous par les données de l'outil, sans rien d'autre à modifier.
+// lat/lon : _meta.shareLocations de la réponse. arrivee : champ schedule[].arrivee (ISO UTC).
+const DATA = /*DATA*/ {
+  "titre": "Tournée du jour",
+  "depart": {"adresse":"1 place du Commerce, 44000 Nantes","lat":47.213498,"lon":-1.557509},
+  "arrets": [
+    {"adresse":"1 rue de la Fosse, 44000 Nantes","lat":47.214051,"lon":-1.558632,"arrivee":"2026-12-18T15:06:20.000Z"},
+    {"adresse":"10 rue Crébillon, 44000 Nantes","lat":47.2139822,"lon":-1.5601044,"arrivee":"2026-12-18T15:08:52.000Z"}
+  ],
+  "km": 3.4, "minutes": 16, "retour": "2026-12-18T15:21:57.000Z", "lienPartage": null
+};
+const $ = id => document.getElementById(id);
+const heure = iso => iso ? new Date(iso).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}) : "";
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pts = [DATA.depart, ...DATA.arrets];
+$("titre").textContent = DATA.titre || "Tournée Otiggo";
+$("sous").textContent = "Départ : " + DATA.depart.adresse;
+$("k-arrets").textContent = DATA.arrets.length;
+$("k-km").textContent = DATA.km != null ? DATA.km.toLocaleString("fr-FR") + " km" : "–";
+$("k-min").textContent = DATA.minutes != null ? DATA.minutes + " min" : "–";
+
+// Carte : projection simple, longitude corrigée par cos(latitude).
+const W=700,H=380,P=34, k=Math.cos(DATA.depart.lat*Math.PI/180);
+const xs=pts.map(p=>p.lon*k), ys=pts.map(p=>p.lat);
+const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+const sc=Math.min((W-2*P)/((x1-x0)||1),(H-2*P)/((y1-y0)||1));
+const ox=(W-(x1-x0)*sc)/2, oy=(H-(y1-y0)*sc)/2;
+const X=p=>ox+(p.lon*k-x0)*sc, Y=p=>H-(oy+(p.lat-y0)*sc);
+const route=[...pts,DATA.depart].map(p=>X(p).toFixed(1)+","+Y(p).toFixed(1)).join(" ");
+let svg=`<polyline points="${route}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round" opacity=".55"/>`;
+pts.forEach((p,i)=>{
+  svg+=`<circle cx="${X(p)}" cy="${Y(p)}" r="13" fill="${i?"var(--brand)":"var(--ink)"}"/>`+
+       `<text x="${X(p)}" y="${Y(p)+4.5}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${i?i:"D"}</text>`;
+});
+$("carte").innerHTML=svg;
+
+$("liste").innerHTML =
+  `<li><span class="n d">D</span><span>${esc(DATA.depart.adresse)}</span></li>` +
+  DATA.arrets.map((a,i)=>`<li><span class="n">${i+1}</span><span>${esc(a.adresse)}</span><span class="t">${heure(a.arrivee)}</span></li>`).join("") +
+  (DATA.retour?`<li><span class="n d">↩</span><span>Retour au départ</span><span class="t">${heure(DATA.retour)}</span></li>`:"");
+if (DATA.lienPartage) $("partage").innerHTML=`<a class="btn" href="${esc(DATA.lienPartage)}" target="_blank" rel="noopener">Ouvrir la tournée dans Otiggo</a>`;
+</script>
+</body>
+</html>

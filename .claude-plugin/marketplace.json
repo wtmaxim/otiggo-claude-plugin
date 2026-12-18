@@ -1,0 +1,13 @@
+{
+  "name": "otiggo",
+  "description": "Plugins Otiggo pour optimiser les tournées de livraison.",
+  "owner": { "name": "Otiggo", "url": "https://www.otiggo.com" },
+  "plugins": [
+    {
+      "name": "otiggo-route-planner",
+      "source": "./otiggo-route-planner",
+      "description": "Optimisez vos tournées de livraison avec Otiggo, sans compte ou depuis votre compte.",
+      "homepage": "https://www.otiggo.com"
+    }
+  ]
+}

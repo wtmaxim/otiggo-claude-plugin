@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "otiggo": {
+      "type": "http",
+      "url": "https://app.otiggo.com/mcp/route-planner"
+    }
+  }
+}
